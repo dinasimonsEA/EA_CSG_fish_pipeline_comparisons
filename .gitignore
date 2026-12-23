@@ -1,8 +1,8 @@
 # Ignore all files in Data directory
-Data/
+/Data/
 
 # Ignore all files in Requirements directory
-Requirements/
+/Requirements/
 
 # Ignore FASTQ files
 *.fastq.gz
