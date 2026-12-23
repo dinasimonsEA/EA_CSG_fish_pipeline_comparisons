@@ -5,7 +5,7 @@ tax_levels <- c("species", "genus", "family")
 
 unassigned_phrases <- c(
   "uncultured","unclassified","ncbi","pseudo","not assigned",
-  "sar","cellular","environmental","eukaryote","eukaryota","na"
+  "sar","cellular","environmental","eukaryote","eukaryota"
 )
 
 # storage
@@ -22,48 +22,54 @@ for (level in tax_levels) {
   # FLAG UNASSIGNED
   # -------------------------------
   input_data$unassigned <- grepl(
-    paste(unassigned_phrases, collapse = "|"),
-    input_data[[level]],
-    ignore.case = TRUE
-  ) | is.na(input_data[[level]])
+  paste(unassigned_phrases, collapse = "|"),
+  input_data[[level]],
+  ignore.case = TRUE
+) |
+  is.na(input_data[[level]]) |
+  trimws(input_data[[level]]) == "" |
+  toupper(trimws(input_data[[level]])) == "NA"
 
-  # -------------------------------
-  # ASV normalised by reads
-  # -------------------------------
-  
+# -------------------------------
+# ASV normalised by reads
+# -------------------------------
+
 read_summary <- aggregate(
-    reads ~ denoise_method + taxonomy_method + dataset,
-    data = input_data,
-    FUN = sum
-  )
+  reads ~ denoise_method + taxonomy_method + dataset,
+  data = input_data,
+  FUN = sum
+)
 
-  unassigned_reads <- aggregate(
-    reads ~ denoise_method + taxonomy_method + dataset,
-    data = subset(input_data, unassigned),
-    FUN = sum
-  )
+unassigned_reads <- aggregate(
+  reads ~ denoise_method + taxonomy_method + dataset,
+  data = subset(input_data, unassigned),
+  FUN = sum
+)
 
-  read_df <- merge(
-    read_summary,
-    unassigned_reads,
-    by = c("denoise_method", "taxonomy_method", "dataset"),
-    all.x = TRUE,
-    suffixes = c("_total", "_unassigned")
-  )
+read_df <- merge(
+  read_summary,
+  unassigned_reads,
+  by = c("denoise_method", "taxonomy_method", "dataset"),
+  all.x = TRUE,
+  suffixes = c("_total", "_unassigned")
+)
 
-  #read_df$unassigned[is.na(read_df$unassigned)] <- 0
+# Replace missing unassigned counts with zero
+read_df$reads_unassigned[is.na(read_df$reads_unassigned)] <- 0
 
-  read_df <- data.frame(
-    level = level,
-    metric = "Reads",
-    denoise_method = read_df$denoise_method,
-    taxonomy_method = read_df$taxonomy_method,
-    dataset = read_df$dataset,
-    total = read_df$reads_total,
-    unassigned = read_df$reads_unassigned
-  )
+read_df <- data.frame(
+  level = level,
+  metric = "Reads",
+  denoise_method = read_df$denoise_method,
+  taxonomy_method = read_df$taxonomy_method,
+  dataset = read_df$dataset,
+  total = read_df$reads_total,
+  unassigned = read_df$reads_unassigned
+)
 
-  read_df$percent_unassigned <- round(100 * read_df$unassigned / read_df$total, 2)
+read_df$percent_unassigned <- round(
+  100 * read_df$unassigned / read_df$total, 2
+)
 
   # -------------------------------
   # ASV LEVEL
