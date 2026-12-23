@@ -8,13 +8,26 @@ processed_dir <- file.path(path, "Data", "Processed", test_data_name)
 # 2. Make taxonomy & accession look-up table  ---------
 ## read MetaFishLib database
 mfl_db <- read.csv(
-  file = file.path(path, "Data", "Databases", "EA_custom_Riaz", "final_database_001.csv"),
+  file = file.path(path, "Data", "Databases", "EA_custom_Riaz_Dec26", "riaz2011b_database_001.csv"),
   stringsAsFactors = FALSE
 )
 
+# match headers
+mfl_db <- mfl_db %>%
+  rename(
+    Trimmed_sequence = Sequence,
+    Genus = genus,
+    Family = family,
+    Order = order,
+    Class = class,
+    Phylum = phylum,
+    Kingdom = kingdom,
+    Species = species
+  )
+
 ## make taxonomy lookup table
 taxonomy_lookup <- mfl_db %>%
-  select("Trimmed_sequence", "Genus", "Family", "Order", "Class", "Phylum", "Kingdom", "Species", "seq_id") %>%
+  select("Trimmed_sequence", "Genus", "Family", "Order", "Class", "Phylum", "Kingdom", "Species", "accession") %>%
   unique()
   
 # 3. Load blast data and tidy ---------
@@ -42,7 +55,7 @@ colnames(BLAST_DADA2_output) <- c(
 
 # join taxonomy lookup
 BLAST_DADA2_output <- BLAST_DADA2_output %>%
-  left_join(taxonomy_lookup, by = c("sseqid" = "seq_id"))
+  left_join(taxonomy_lookup, by = c("sseqid" = "accession"))
 
 # 4. Filter ---------
 BLAST_DADA2_output <- BLAST_DADA2_output %>%
