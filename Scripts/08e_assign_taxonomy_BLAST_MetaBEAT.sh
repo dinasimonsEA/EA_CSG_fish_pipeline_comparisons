@@ -9,10 +9,10 @@ set -euo pipefail
 
 test_data_name="$1"
 
-base="/Workspace/Users/dina.simons@environment-agency.gov.uk/Fish_pipeline_comparisons/Data"
+base="/Workspace/Shared/eDNA_research/EA_CSG_fish_pipeline_comparisons/Data"
 
 processed_dir="${base}/Processed/${test_data_name}"
-db_src="${base}/Databases/EA_custom_Riaz/EA_fish_riaz_db_FINAL"
+db_src="${base}/Databases/EA_custom_Riaz_Dec26/EA_fish_riaz_db_FINAL"
 
 # BLAST temp directory (local disk)
 db_tmp="/tmp/blastdb"
