@@ -3,6 +3,7 @@ import os
 import re
 from Bio import SeqIO
 import numpy as np
+from pathlib import Path
 
 #===================================================================
 # set variables -----------------------------------------------------
@@ -12,7 +13,8 @@ datasets = ["Windermere_2017", "Marchamley", "RingTrial_Sean", "Simulated"] # fo
 base_path = ["Data/Processed"]
 denoise_method = ["DADA2", "VSEARCH", "MetaBEAT"] # denoising methods
 taxonomy_method = ["RDP", "MAPseq", "BLAST", "MetaBEAT", "VSEARCH"] # taxonomy assignment methods 
-base_path = "/Workspace/Users/dina.simons@environment-agency.gov.uk/Fish_pipeline_comparisons/Data/Processed/"
+repo = Path.cwd()
+base_path = repo / "Data" / "Processed"
 
 #====================================================================
 # build ASV master table --------------------------------------------
@@ -21,7 +23,7 @@ base_path = "/Workspace/Users/dina.simons@environment-agency.gov.uk/Fish_pipelin
 print("--------------------------------------")
 print("\nImporting and merging ASVs...\n")
 print("--------------------------------------")
-
+ 
 master_list = []
 
 for method in denoise_method:
